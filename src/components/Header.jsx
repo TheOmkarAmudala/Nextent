@@ -60,9 +60,13 @@ export default function Header() {
     const main = document.querySelector("main");
     const watcher = main && new MutationObserver(check);
     watcher?.observe(main, { childList: true, subtree: true });
+    // The homepage color change can finish after scrolling stops, so look again when it does.
+    const bgWatcher = new MutationObserver(check);
+    bgWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ["data-bg"] });
     return () => {
       cancelAnimationFrame(id);
       watcher?.disconnect();
+      bgWatcher.disconnect();
     };
   }, [pathname]);
 

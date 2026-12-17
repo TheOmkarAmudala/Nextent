@@ -99,6 +99,11 @@ describe("homepage color wipe", () => {
     });
     // The header follows the page color (dark), not the section's own theme (light).
     await waitFor(() => expect(header.style.getPropertyValue("--fg")).toBe("#FFFFFF"));
+    // When the color change finishes after scrolling stops, the header still follows it.
+    act(() => {
+      document.documentElement.dataset.bg = "light";
+    });
+    await waitFor(() => expect(header.style.getPropertyValue("--fg")).toBe("#0A0A0A"));
     spy.mockRestore();
   });
 });
