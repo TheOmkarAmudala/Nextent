@@ -47,8 +47,20 @@ export default function Header() {
 
   useEffect(() => {
     last.current = 0;
-    const id = requestAnimationFrame(() => setTheme(themeUnderHeader() || "dark"));
-    return () => cancelAnimationFrame(id);
+    let id = 0;
+    const check = () => {
+      cancelAnimationFrame(id);
+      id = requestAnimationFrame(() => setTheme(themeUnderHeader() || "dark"));
+    };
+    check();
+    // Pages load on demand, so look again once the new page's sections are in place.
+    const main = document.querySelector("main");
+    const watcher = main && new MutationObserver(check);
+    watcher?.observe(main, { childList: true, subtree: true });
+    return () => {
+      cancelAnimationFrame(id);
+      watcher?.disconnect();
+    };
   }, [pathname]);
 
   useEffect(() => {

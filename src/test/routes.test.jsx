@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { renderAt } from "./render";
+import { describe, expect, it, vi } from "vitest";
+import { openAt, renderAt } from "./render";
 
 const PAGES = [
   ["/", "The Next Entrepreneur. The Next Techie.", "NextENT · The Next Entrepreneur"],
@@ -119,5 +119,17 @@ describe("homepage", () => {
   it("links the campus call button to the colleges form", () => {
     renderAt("/");
     expect(screen.getAllByRole("link", { name: "Book a campus call" })[0]).toHaveAttribute("href", "/colleges#form");
+  });
+});
+
+describe("header colors", () => {
+  it("switches to dark text when a light page is opened directly", async () => {
+    // jsdom has no layout, so every section reports that it sits under the header.
+    const box = { top: 0, bottom: 800, left: 0, right: 0, width: 0, height: 800, x: 0, y: 0 };
+    const spy = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ ...box, toJSON: () => box });
+    await openAt("/event/pitch-night");
+    const header = screen.getByTestId("site-header");
+    await waitFor(() => expect(header.style.getPropertyValue("--fg")).toBe("#0A0A0A"));
+    spy.mockRestore();
   });
 });
