@@ -17,8 +17,14 @@ export function useForm(initial = {}) {
     if (firstBad && root) root.querySelector(`[name="${firstBad.name}"]`)?.focus();
     return !firstBad;
   };
+  /* Shows the problems the server found, and focuses the first field it named. */
+  const fail = (found, root) => {
+    setErrors((e) => ({ ...e, ...found }));
+    const first = Object.keys(found)[0];
+    if (first && root) root.querySelector(`[name="${first}"]`)?.focus();
+  };
   const bind = (name) => ({ name, value: values[name] ?? "", error: errors[name], onChange: (v) => set(name, v) });
-  return { values, errors, set, validate, bind };
+  return { values, errors, set, validate, fail, bind };
 }
 
 function Label({ id, label, required, children, error, wide }) {
@@ -104,9 +110,9 @@ export function ChipGroup({ label, value, onChange, options }) {
   );
 }
 
-export function FileDrop({ file, onChange }) {
+export function FileDrop({ file, onChange, error }) {
   return (
-    <label className="grid min-h-[120px] cursor-pointer place-items-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed border-(--ln) p-5 text-center text-sm text-(--mu) transition-colors hover:border-o sm:col-span-2">
+    <label data-invalid={error ? "true" : undefined} className="grid min-h-[120px] cursor-pointer place-items-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed border-(--ln) p-5 text-center text-sm text-(--mu) transition-colors hover:border-o sm:col-span-2">
       <input
         type="file"
         name="cv"
@@ -120,12 +126,57 @@ export function FileDrop({ file, onChange }) {
       </svg>
       <b className="font-semibold text-(--fg)">{file ? file.name : "Upload your resume"}</b>
       <span>PDF or Word, up to 5 MB</span>
+      {error ? (
+        <small role="alert" className="text-[13px] text-bad">
+          {error}
+        </small>
+      ) : null}
     </label>
   );
 }
 
 export function FormNote({ className = "" }) {
-  return <p className={`text-[13px] text-(--mu) ${className}`}>This form isn't connected to a server yet, so nothing is sent.</p>;
+  return <p className={`text-[13px] text-(--mu) ${className}`}>Your details go only to the NextENT team.</p>;
+}
+
+/* What happens while a form is sending, and why it didn't go if it failed. */
+export function SendStatus({ slow, failed }) {
+  if (failed)
+    return (
+      <p role="alert" className="w-full text-[14px] font-medium text-bad">
+        {failed}
+      </p>
+    );
+  if (slow)
+    return (
+      <output className="block w-full text-[13px] text-(--mu)">
+        Still sending. The first send after a quiet spell can take up to a minute.
+      </output>
+    );
+  return null;
+}
+
+/* Runs a send, and after a few seconds flags it as slow so the visitor knows to wait. */
+export function useSend() {
+  const [sending, setSending] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [failed, setFailed] = useState("");
+  const run = async (send) => {
+    setSending(true);
+    setFailed("");
+    const timer = setTimeout(() => setSlow(true), 4000);
+    try {
+      return await send();
+    } catch (err) {
+      setFailed(err.message || "We couldn’t send this. Try again.");
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      setSending(false);
+      setSlow(false);
+    }
+  };
+  return { sending, slow, failed, run };
 }
 
 /* The confirmation shown after a form is sent: a check mark that draws itself, then the details. */
@@ -154,7 +205,6 @@ export function Success({ title, children, reference, actions }) {
       <div className="mu max-w-[520px]">{children}</div>
       {reference ? <span className="rounded-full border border-(--ln) px-3.5 py-2 text-sm font-medium">{reference}</span> : null}
       {actions}
-      <FormNote />
     </div>
   );
 }

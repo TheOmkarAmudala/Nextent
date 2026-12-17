@@ -6,6 +6,7 @@ import Section from "../components/Section";
 import SimpleForm from "../components/SimpleForm";
 import SplitText from "../components/SplitText";
 import { usePage } from "../lib/page";
+import { STARTUP_WANTS, TEAM_SIZES } from "../data/content";
 
 const WAYS = [
   ["Hire interns", "Post a role and meet students who have already shipped work in our programs.", "team"],
@@ -70,8 +71,8 @@ export default function Startups() {
               { name: "site", label: "Website", type: "url", placeholder: "https://", required: false },
               { name: "name", label: "Your name" },
               { name: "email", label: "Work email", type: "email" },
-              { name: "want", label: "I’m interested in", chips: ["Hiring interns", "Campus challenge", "Speaking", "Sponsoring events"] },
-              { name: "team", label: "Team size", options: ["1 to 10", "11 to 50", "51 to 200", "200+"] },
+              { name: "want", label: "I’m interested in", chips: STARTUP_WANTS },
+              { name: "team", label: "Team size", options: TEAM_SIZES },
               { name: "city", label: "City" },
               { name: "msg", label: "Anything else?", multiline: true, required: false },
             ]}

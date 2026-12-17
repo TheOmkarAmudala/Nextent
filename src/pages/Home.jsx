@@ -14,6 +14,7 @@ import Section from "../components/Section";
 import SplitText from "../components/SplitText";
 import Tile from "../components/Tile";
 import { ROLES } from "../data/content";
+import { useLiveList } from "../lib/api";
 import { usePage } from "../lib/page";
 
 const PATHS = [
@@ -33,6 +34,7 @@ const BENEFITS = [
 
 export default function Home() {
   usePage("", null);
+  const roles = useLiveList("/api/roles", "roles", ROLES);
   return (
     <>
       <ThemeWipe start="light" />
@@ -120,7 +122,7 @@ export default function Home() {
             </Btn>
           </div>
           <div className="grid grid-cols-2 gap-5 max-[700px]:grid-cols-1">
-            {ROLES.slice(0, 4).map((r, i) => (
+            {roles.slice(0, 4).map((r, i) => (
               <Reveal key={r.id} delay={i * 0.06}>
                 <RoleCard role={r} />
               </Reveal>

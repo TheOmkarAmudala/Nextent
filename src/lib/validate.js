@@ -19,4 +19,3 @@ export function validateAll(values, fields) {
 
 export const firstName = (name) => String(name ?? "").trim().split(/\s+/)[0];
 
-export const makeRef = (prefix) => `${prefix} NXT-${Math.floor(1000 + Math.random() * 9000)}`;

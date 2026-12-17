@@ -5,6 +5,7 @@ import Section from "../components/Section";
 import SimpleForm from "../components/SimpleForm";
 import { usePage } from "../lib/page";
 import { firstName } from "../lib/validate";
+import { CONTACT_WHO } from "../data/content";
 
 export default function Contact() {
   usePage("Contact", "surface");
@@ -28,12 +29,12 @@ export default function Contact() {
             fields={[
               { name: "name", label: "Full name" },
               { name: "email", label: "Email", type: "email" },
-              { name: "who", label: "I am", options: ["A student", "From a college", "From a startup", "Something else"], wide: true },
+              { name: "who", label: "I am", options: CONTACT_WHO, wide: true },
               { name: "msg", label: "Message", multiline: true },
             ]}
             success={(v) => ({
               title: "Message received.",
-              body: `Thanks, ${firstName(v.name)}. Someone from the team would reply by email.`,
+              body: `Thanks, ${firstName(v.name)}. Someone from the team will reply by email.`,
               actions: (
                 <Btn to="/" variant="secondary">
                   Back to home

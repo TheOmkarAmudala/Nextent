@@ -3,7 +3,7 @@ import PageHero from "../components/PageHero";
 import Reveal from "../components/Reveal";
 import Section from "../components/Section";
 import SimpleForm from "../components/SimpleForm";
-import { YEARS } from "../data/content";
+import { JOIN_WANTS, YEARS } from "../data/content";
 import { usePage } from "../lib/page";
 import { firstName } from "../lib/validate";
 
@@ -31,7 +31,7 @@ export default function Join() {
               { name: "email", label: "Email", type: "email", placeholder: "you@college.edu" },
               { name: "college", label: "College" },
               { name: "year", label: "Year of study", options: YEARS },
-              { name: "want", label: "What are you looking for?", chips: ["Internships", "Events", "The program", "Start a company"] },
+              { name: "want", label: "What are you looking for?", chips: JOIN_WANTS },
             ]}
             success={(v) => ({
               title: `Welcome to NextENT, ${firstName(v.name)}.`,

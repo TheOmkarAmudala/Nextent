@@ -7,7 +7,7 @@ import SimpleForm from "../components/SimpleForm";
 import { YEARS, findEvent } from "../data/content";
 import { IMG } from "../data/images";
 import { usePage } from "../lib/page";
-import { firstName, makeRef } from "../lib/validate";
+import { firstName } from "../lib/validate";
 import NotFound from "./NotFound";
 
 const AGENDA = [
@@ -71,6 +71,7 @@ export default function Event() {
               <p className="mu mb-5 text-[15px]">Student pass · Free</p>
               <SimpleForm
                 kind="event"
+                extra={{ eventId: event.id }}
                 label="Event registration"
                 oneColumn
                 fullWidthButton
@@ -84,7 +85,6 @@ export default function Event() {
                 success={(v) => ({
                   title: `You’re in, ${firstName(v.name)}.`,
                   body: `We’ve saved a student pass for ${event.title}. A confirmation email with the date and venue would follow.`,
-                  reference: makeRef("Pass"),
                   actions: (
                     <div className="flex flex-wrap gap-3">
                       <Btn to="/events">See more events</Btn>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fieldError, firstName, makeRef, validateAll } from "../lib/validate";
+import { fieldError, firstName, validateAll } from "../lib/validate";
 
 describe("fieldError", () => {
   it("asks for required fields", () => {
@@ -29,8 +29,5 @@ describe("helpers", () => {
   });
   it("takes the first name", () => {
     expect(firstName("  Asha   Rao ")).toBe("Asha");
-  });
-  it("makes a reference number", () => {
-    expect(makeRef("Pass")).toMatch(/^Pass NXT-\d{4}$/);
   });
 });

@@ -2,14 +2,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Btn from "../components/Btn";
-import { FileDrop, FormNote, SelectField, Success, TextField, useForm } from "../components/Form";
+import { FileDrop, FormNote, SelectField, SendStatus, Success, TextField, useForm, useSend } from "../components/Form";
 import Section from "../components/Section";
 import SplitText from "../components/SplitText";
-import { ROLES, YEARS, findRole } from "../data/content";
+import { HOURS, PROGRAM_ROLE, ROLES, START_WHEN, YEARS, findRole } from "../data/content";
 import { useMotionPref } from "../lib/motion-pref";
 import { usePage } from "../lib/page";
-import { submitForm } from "../lib/submit";
-import { firstName, makeRef } from "../lib/validate";
+import { readFile, submitForm } from "../lib/api";
+import { firstName } from "../lib/validate";
 
 const STEPS = ["About you", "Your work", "Review"];
 const STEP_FIELDS = [
@@ -36,6 +36,7 @@ const REVIEW = [
   ["Start", "start"],
   ["Why", "why"],
 ];
+const MAX_CV = 5 * 1024 * 1024;
 const NEXT = [
   ["We review", "The startup and our team read every application."],
   ["Short call", "If it’s a fit, you get a 20 minute call."],
@@ -49,10 +50,11 @@ export default function Apply() {
   const program = params.get("track") === "program";
   usePage("Apply", "surface");
   const { still } = useMotionPref();
-  const form = useForm({ role: program ? "Program cohort" : role ? role.title : "" });
+  const form = useForm({ role: program ? PROGRAM_ROLE : role ? role.title : "" });
   const [step, setStep] = useState(0);
   const [file, setFile] = useState(null);
-  const [sending, setSending] = useState(false);
+  const [cvError, setCvError] = useState("");
+  const { sending, slow, failed, run } = useSend();
   const [done, setDone] = useState(null);
   const box = useRef(null);
 
@@ -71,12 +73,25 @@ export default function Apply() {
       }
       return;
     }
-    setSending(true);
-    await submitForm("apply", { ...form.values, cv: file?.name ?? "" });
-    setSending(false);
-    setDone({ ...form.values, reference: makeRef("Reference") });
+    if (file && file.size > MAX_CV) return showProblems({ cv: "Keep the file under 5 MB" });
+    let saved;
+    try {
+      saved = await run(async () => submitForm("apply", { ...form.values, cv: file ? await readFile(file) : null }));
+    } catch (err) {
+      if (err.fields && Object.keys(err.fields).length) showProblems(err.fields);
+      return;
+    }
+    setDone({ ...form.values, reference: saved.reference });
     scrollTop();
   };
+  /* Takes the visitor back to the step with the first field the server turned down. */
+  function showProblems(fields) {
+    const { cv, ...rest } = fields;
+    setCvError(cv ?? "");
+    const back = STEP_FIELDS.findIndex((s) => s.some((f) => f.name in rest));
+    setStep(back === -1 ? 1 : back);
+    requestAnimationFrame(() => form.fail(rest, box.current));
+  }
   const b = form.bind;
 
   return (
@@ -163,12 +178,19 @@ export default function Apply() {
                   )}
                   {step === 1 && (
                     <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
-                      <SelectField {...b("role")} label="Role" options={program ? ["Program cohort"] : ROLES.map((r) => r.title)} wide />
+                      <SelectField {...b("role")} label="Role" options={program ? [PROGRAM_ROLE] : ROLES.map((r) => r.title)} wide />
                       <TextField {...b("link")} label="Portfolio, GitHub or LinkedIn link" type="url" placeholder="https://" required={false} wide />
-                      <FileDrop file={file} onChange={setFile} />
+                      <FileDrop
+                        file={file}
+                        error={cvError}
+                        onChange={(f) => {
+                          setFile(f);
+                          setCvError(f && f.size > MAX_CV ? "Keep the file under 5 MB" : "");
+                        }}
+                      />
                       <TextField {...b("why")} label="Why do you want this?" placeholder="A few lines about what you want to learn or build" multiline />
-                      <SelectField {...b("hours")} label="Hours you can give each week" options={["Under 10", "10 to 20", "20 to 30", "Full time"]} />
-                      <SelectField {...b("start")} label="When can you start?" options={["Right away", "In 2 weeks", "In a month", "Next semester"]} />
+                      <SelectField {...b("hours")} label="Hours you can give each week" options={HOURS} />
+                      <SelectField {...b("start")} label="When can you start?" options={START_WHEN} />
                     </div>
                   )}
                   {step === 2 && (
@@ -202,7 +224,10 @@ export default function Apply() {
                 </button>
               </div>
             </form>
-            <FormNote className="mt-4" />
+            <div className="mt-4 grid gap-2">
+              <SendStatus slow={slow} failed={failed} />
+              <FormNote />
+            </div>
           </>
         )}
       </div>

@@ -1,25 +1,29 @@
 import { useRef, useState } from "react";
-import { submitForm } from "../lib/submit";
+import { submitForm } from "../lib/api";
 import { useMotionPref } from "../lib/motion-pref";
-import { ChipGroup, FormNote, SelectField, Success, TextField, useForm } from "./Form";
+import { ChipGroup, FormNote, SelectField, SendStatus, Success, TextField, useForm, useSend } from "./Form";
 
-/* A one-page form built from a list of fields. After a valid submit it swaps itself
-   for the confirmation that success(values) returns. */
-export default function SimpleForm({ kind, fields, submitLabel, success, oneColumn = false, fullWidthButton = false, label }) {
+/* A one-page form built from a list of fields. After the server saves it, the form swaps
+   itself for the confirmation that success(values) returns, with the server's reference. */
+export default function SimpleForm({ kind, extra, fields, submitLabel, success, oneColumn = false, fullWidthButton = false, label }) {
   const form = useForm();
   const ref = useRef(null);
   const { still } = useMotionPref();
-  const [sending, setSending] = useState(false);
+  const { sending, slow, failed, run } = useSend();
   const [done, setDone] = useState(null);
 
   const onSubmit = async (e) => {
     e.preventDefault();
     const checks = fields.filter((f) => !f.chips).map((f) => ({ name: f.name, type: f.type, required: f.required !== false }));
     if (!form.validate(checks, ref.current)) return;
-    setSending(true);
-    await submitForm(kind, form.values);
-    setSending(false);
-    setDone(success(form.values));
+    let saved;
+    try {
+      saved = await run(() => submitForm(kind, form.values, extra));
+    } catch (err) {
+      if (err.fields) form.fail(err.fields, ref.current);
+      return;
+    }
+    setDone({ reference: saved.reference, ...success(form.values) });
     requestAnimationFrame(() => ref.current?.scrollIntoView?.({ block: "center", behavior: still ? "auto" : "smooth" }));
   };
 
@@ -65,6 +69,7 @@ export default function SimpleForm({ kind, fields, submitLabel, success, oneColu
           {sending ? "Sending…" : submitLabel}
         </button>
         <FormNote />
+        <SendStatus slow={slow} failed={failed} />
       </div>
     </form>
   );

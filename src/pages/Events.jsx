@@ -6,12 +6,14 @@ import PageHero from "../components/PageHero";
 import Reveal from "../components/Reveal";
 import Section from "../components/Section";
 import { EVENTS, EVENT_TYPES } from "../data/content";
+import { useLiveList } from "../lib/api";
 import { usePage } from "../lib/page";
 
 export default function Events() {
   usePage("Events", "soft");
   const [type, setType] = useState("All");
-  const list = EVENTS.filter((e) => type === "All" || e.type === type);
+  const events = useLiveList("/api/events", "events", EVENTS);
+  const list = events.filter((e) => type === "All" || e.type === type);
   return (
     <Section theme="soft" className="pt-[150px] pb-[clamp(72px,9vw,128px)]">
       <div className="wrap">

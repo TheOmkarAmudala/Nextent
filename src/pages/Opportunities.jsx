@@ -5,6 +5,7 @@ import Reveal from "../components/Reveal";
 import RoleCard from "../components/RoleCard";
 import Section from "../components/Section";
 import { ROLES, ROLE_CATEGORIES, WORK_MODES } from "../data/content";
+import { useLiveList } from "../lib/api";
 import { usePage } from "../lib/page";
 
 export default function Opportunities() {
@@ -12,16 +13,17 @@ export default function Opportunities() {
   const [category, setCategory] = useState("All");
   const [mode, setMode] = useState("Any mode");
   const [query, setQuery] = useState("");
+  const roles = useLiveList("/api/roles", "roles", ROLES);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return ROLES.filter(
+    return roles.filter(
       (r) =>
         (category === "All" || r.category === category) &&
         (mode === "Any mode" || r.mode === mode) &&
         `${r.title} ${r.location}`.toLowerCase().includes(q),
     );
-  }, [category, mode, query]);
+  }, [roles, category, mode, query]);
 
   return (
     <Section theme="light" className="pt-[150px] pb-[clamp(72px,9vw,128px)]">

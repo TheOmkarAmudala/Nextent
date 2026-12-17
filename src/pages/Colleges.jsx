@@ -7,6 +7,7 @@ import SimpleForm from "../components/SimpleForm";
 import SplitText from "../components/SplitText";
 import Tile from "../components/Tile";
 import { usePage } from "../lib/page";
+import { CAMPUS_SIZES } from "../data/content";
 
 const PLAN = [
   ["Campus call", "We learn about your students and what they need."],
@@ -90,7 +91,7 @@ export default function Colleges() {
               { name: "email", label: "Email", type: "email" },
               { name: "phone", label: "Phone", type: "tel" },
               { name: "city", label: "City" },
-              { name: "size", label: "Students on campus", options: ["Under 1,000", "1,000 to 5,000", "5,000 to 10,000", "Over 10,000"] },
+              { name: "size", label: "Students on campus", options: CAMPUS_SIZES },
               { name: "msg", label: "Anything we should know?", multiline: true, required: false },
             ]}
             success={(v) => ({

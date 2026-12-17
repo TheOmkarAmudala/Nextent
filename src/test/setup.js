@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach, beforeEach, vi } from "vitest";
+import { once } from "node:events";
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
+import { createApp } from "../../server/src/app.js";
 
 /* jsdom has no layout engine, so the browser APIs the animations use are stubbed. */
 class FakeObserver {
@@ -36,3 +38,12 @@ beforeEach(() => {
 });
 
 afterEach(() => cleanup());
+
+/* The forms talk to the real API, started here on a free port for each test file. */
+let api;
+beforeAll(async () => {
+  api = createApp({ postLimit: 100_000 }).listen(0, "127.0.0.1");
+  await once(api, "listening");
+  vi.stubEnv("VITE_API_URL", `http://127.0.0.1:${api.address().port}`);
+});
+afterAll(() => new Promise((done) => api.close(done)));

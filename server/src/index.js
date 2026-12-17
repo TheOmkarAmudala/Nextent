@@ -9,4 +9,4 @@ const app = createApp({
   adminKey: process.env.ADMIN_KEY ?? "",
 });
 
-app.listen(port, () => console.log(`NextENT API listening on ${port}`));
+app.listen(port, () => process.stdout.write(`NextENT API listening on ${port}\n`));
