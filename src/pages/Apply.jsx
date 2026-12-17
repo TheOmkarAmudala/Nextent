@@ -110,7 +110,7 @@ export default function Apply() {
                   <div className="mt-2 grid w-full grid-cols-3 gap-5 max-[800px]:grid-cols-1">
                     {NEXT.map(([h, p], i) => (
                       <div key={h} className="grid content-start gap-2.5 border-t border-(--ln) pt-6">
-                        <small className="text-[13px] font-medium text-o">0{i + 1}</small>
+                        <small className="text-[13px] font-medium acc-num">0{i + 1}</small>
                         <h3>{h}</h3>
                         <p className="mu">{p}</p>
                       </div>

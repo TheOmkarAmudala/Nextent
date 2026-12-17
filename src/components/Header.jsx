@@ -12,7 +12,10 @@ const PROBE_Y = 38;
 function themeUnderHeader() {
   for (const s of document.querySelectorAll("main [data-theme], footer[data-theme]")) {
     const b = s.getBoundingClientRect();
-    if (b.top <= PROBE_Y && b.bottom > PROBE_Y) return s.dataset.theme;
+    if (b.top <= PROBE_Y && b.bottom > PROBE_Y) {
+      // A wipe section has no background, so the page color behind it decides.
+      return "wipe" in s.dataset ? document.documentElement.dataset.bg || s.dataset.theme : s.dataset.theme;
+    }
   }
   return null;
 }

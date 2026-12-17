@@ -42,7 +42,7 @@ export default function ProgramPinned() {
                       key={s.title}
                       className="grid grid-cols-[40px_minmax(0,1fr)] gap-5"
                       aria-current={i === active ? "step" : undefined}
-                      animate={{ opacity: on ? 1 : 0.3, x: on && !still ? 4 : 0 }}
+                      animate={{ opacity: on ? 1 : 0.55, x: on && !still ? 4 : 0 }}
                       transition={{ duration: 0.5 }}
                     >
                       <b

@@ -169,7 +169,7 @@ export default function Home() {
                 className="grid gap-2.5 border-t border-(--ln) py-7"
                 variants={{ hidden: { opacity: 0, y: 30 }, shown: { opacity: 1, y: 0, transition: { duration: 0.8 } } }}
               >
-                <small className="text-[13px] font-medium text-o">0{i + 1}</small>
+                <small className="text-[13px] font-medium acc-num">0{i + 1}</small>
                 <h3>{title}</h3>
                 <p className="mu">{text}</p>
               </motion.div>

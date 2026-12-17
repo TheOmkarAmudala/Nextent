@@ -3,7 +3,7 @@
 /* Brand tokens: Tailwind utilities like bg-o, text-ink, font-sans and ease-soft. */
 @theme {
   --color-o: #ff5b14;
-  --color-o-deep: #c2410c;
+  --color-o-deep: #b73d0b;
   --color-ink: #0a0a0a;
   --color-line-light: #e6e6e3;
   --color-chip: #f5f5f3;
@@ -25,6 +25,8 @@
   --cap: rgba(10, 10, 10, 0.72);
   --capfg: #fff;
   --pan: #151515;
+  --acc: #ff5b14;
+  --accs: #ff5b14;
 }
 .th-light {
   --bg: #fff;
@@ -35,6 +37,8 @@
   --cap: rgba(255, 255, 255, 0.92);
   --capfg: #0a0a0a;
   --pan: #fff;
+  --acc: #ee4f0d;
+  --accs: #c2410c;
 }
 .th-surface {
   --bg: #f5f5f3;
@@ -45,16 +49,20 @@
   --cap: rgba(255, 255, 255, 0.92);
   --capfg: #0a0a0a;
   --pan: #fff;
+  --acc: #ee4f0d;
+  --accs: #c2410c;
 }
 .th-orange {
   --bg: #ff5b14;
   --fg: #0a0a0a;
-  --mu: rgba(10, 10, 10, 0.72);
+  --mu: rgba(10, 10, 10, 0.8);
   --ln: rgba(10, 10, 10, 0.22);
   --tile: #e9e7e3;
   --cap: rgba(255, 255, 255, 0.92);
   --capfg: #0a0a0a;
   --pan: #fff4ee;
+  --acc: #0a0a0a;
+  --accs: #0a0a0a;
 }
 .th-soft {
   --bg: #fff1ea;
@@ -65,10 +73,36 @@
   --cap: rgba(255, 255, 255, 0.92);
   --capfg: #0a0a0a;
   --pan: #fff;
+  --acc: #ee4f0d;
+  --accs: #c2410c;
 }
 .themed {
   background: var(--bg);
   color: var(--fg);
+}
+
+/* Orange text uses the theme's accent, a little deeper on light backgrounds so it stays
+   readable. Small orange labels (acc-num) use a deeper one still. */
+.text-o {
+  color: var(--acc);
+}
+.acc-num {
+  color: var(--accs);
+}
+
+/* Wipe sections have no background of their own (see ThemeWipe). Their content shows only
+   while the page color behind them matches their theme, and fades out during a wipe. */
+[data-wipe] {
+  color: var(--fg);
+}
+[data-wipe] > * {
+  transition: opacity 0.4s var(--ease-soft);
+}
+html[data-wiping] [data-wipe] > *,
+html[data-bg="dark"] [data-wipe]:not([data-theme="dark"]) > *,
+html[data-bg="light"] [data-wipe]:not([data-theme="light"]) > * {
+  opacity: 0;
+  transition-duration: 0.15s;
 }
 
 @layer base {

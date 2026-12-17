@@ -7,7 +7,7 @@ export function Three({ items, className = "mt-12" }) {
     <div className={`grid grid-cols-3 gap-5 max-[800px]:grid-cols-1 ${className}`}>
       {items.map(([title, text], i) => (
         <Reveal key={title} delay={i * 0.08} className="grid content-start gap-2.5 border-t border-(--ln) pt-6">
-          <small className="text-[13px] font-medium text-o">0{i + 1}</small>
+          <small className="text-[13px] font-medium acc-num">0{i + 1}</small>
           <h3>{title}</h3>
           <p className="mu">{text}</p>
         </Reveal>
