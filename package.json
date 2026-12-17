@@ -7,8 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "pretest": "npm --prefix server install --no-audit --no-fund --silent",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:api": "npm --prefix server test"
   },
   "dependencies": {
     "framer-motion": "^15.0.3",
