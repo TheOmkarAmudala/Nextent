@@ -46,7 +46,7 @@ function Label({ id, label, required, children, error, wide }) {
   );
 }
 
-export function TextField({ label, name, value, onChange, error, type = "text", required = true, placeholder, wide, multiline }) {
+export function TextField({ label, name, value, onChange, error, type = "text", required = true, placeholder, wide, multiline, autoComplete = "off" }) {
   const id = useId();
   const common = {
     id,
@@ -60,7 +60,7 @@ export function TextField({ label, name, value, onChange, error, type = "text", 
   };
   return (
     <Label id={id} label={label} required={required} error={error} wide={wide || multiline}>
-      {multiline ? <textarea {...common} /> : <input type={type} autoComplete="off" {...common} />}
+      {multiline ? <textarea {...common} /> : <input type={type} autoComplete={autoComplete} {...common} />}
     </Label>
   );
 }

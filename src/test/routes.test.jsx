@@ -68,7 +68,8 @@ describe("navigation", () => {
     expect(open).toHaveAttribute("aria-expanded", "false");
     await user.click(open);
     const menu = screen.getByRole("dialog", { name: "Menu" });
-    expect(within(menu).getAllByRole("link")).toHaveLength(6);
+    expect(within(menu).getAllByRole("link")).toHaveLength(7);
+    expect(within(menu).getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
     expect(within(menu).getByRole("button", { name: "Close menu" })).toHaveFocus();
     await user.click(within(menu).getByRole("button", { name: "Close menu" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Menu" })).not.toBeInTheDocument());

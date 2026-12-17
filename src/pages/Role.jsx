@@ -4,8 +4,10 @@ import Btn from "../components/Btn";
 import Reveal from "../components/Reveal";
 import RoleCard from "../components/RoleCard";
 import Section from "../components/Section";
+import PageLoading from "../components/PageLoading";
 import SplitText from "../components/SplitText";
 import { ROLES, ROLE_TASKS, WHO_SHOULD_APPLY, findRole } from "../data/content";
+import { useLiveItem, useLiveList } from "../lib/api";
 import { usePage } from "../lib/page";
 import NotFound from "./NotFound";
 
@@ -17,20 +19,22 @@ const HOW = [
 
 export default function Role() {
   const { id } = useParams();
-  const role = findRole(id);
-  usePage(role ? role.title : "Page not found", role ? "light" : "dark");
+  const { item: role, status } = useLiveItem(`/api/roles/${encodeURIComponent(id)}`, "role", findRole(id));
+  const roles = useLiveList("/api/roles", "roles", ROLES);
+  usePage(role ? role.title : status === "loading" ? "Role" : "Page not found", status === "missing" ? "dark" : "light");
   const [saved, setSaved] = useState(false);
+  if (status === "loading") return <PageLoading />;
   if (!role) return <NotFound />;
 
-  const similar = ROLES.filter((o) => o.category === role.category && o.id !== role.id)
-    .concat(ROLES.filter((o) => o.category !== role.category))
+  const similar = roles.filter((o) => o.category === role.category && o.id !== role.id)
+    .concat(roles.filter((o) => o.category !== role.category))
     .slice(0, 2);
   const facts = [
-    ["Duration", "3 months"],
-    ["Stipend", "TBC"],
+    ["Duration", role.duration || "3 months"],
+    ["Stipend", role.stipend || "TBC"],
     ["Location", role.location],
     ["Work mode", role.mode],
-    ["Apply by", "Date TBC"],
+    ["Apply by", role.applyBy || "Date TBC"],
   ];
 
   return (
@@ -45,7 +49,7 @@ export default function Role() {
               <span className="grid size-16 place-items-center rounded-2xl bg-o text-xl font-semibold text-ink">{role.initials}</span>
               <div>
                 <p className="text-[13px] font-medium text-(--mu)">
-                  Startup name · {role.location} · {role.mode}
+                  {role.company || "Startup name"} · {role.location} · {role.mode}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <span className="tag tag-accent">New</span>
@@ -57,14 +61,14 @@ export default function Role() {
               {role.title}
             </SplitText>
             <Block title="About the role" first>
-              <p className="mu">
-                A three month internship at a partner startup. You join a small team, get a mentor from day one and work on things
-                that go live. The company name and details are sample content.
+              <p className="mu whitespace-pre-line">
+                {role.about ||
+                  "A three month internship at a partner startup. You join a small team, get a mentor from day one and work on things that go live. The company name and details are sample content."}
               </p>
             </Block>
             <Block title="What you’ll do">
               <ul className="bullets">
-                {ROLE_TASKS[role.category].map((d) => (
+                {(ROLE_TASKS[role.category] ?? []).map((d) => (
                   <li key={d}>{d}</li>
                 ))}
               </ul>

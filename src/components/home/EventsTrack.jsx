@@ -1,6 +1,7 @@
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import { EVENTS } from "../../data/content";
+import { useLiveList } from "../../lib/api";
 import { useMotionPref } from "../../lib/motion-pref";
 import Btn from "../Btn";
 import EventCard from "../EventCard";
@@ -14,13 +15,14 @@ export default function EventsTrack() {
   const section = useRef(null);
   const track = useRef(null);
   const [travel, setTravel] = useState(0);
+  const events = useLiveList("/api/events", "events", EVENTS).slice(0, 5);
 
   useLayoutEffect(() => {
     const measure = () => setTravel(Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth));
     measure();
     addEventListener("resize", measure);
     return () => removeEventListener("resize", measure);
-  }, []);
+  }, [events.length]);
 
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
   const x = useSpring(useTransform(scrollYProgress, [0, 1], [0, -travel]), { stiffness: 120, damping: 30 });
@@ -47,7 +49,7 @@ export default function EventsTrack() {
           className={`flex gap-5 px-[clamp(20px,5.5vw,80px)] ${pinned ? "w-max" : "overflow-x-auto"}`}
           style={pinned ? { x } : undefined}
         >
-          {EVENTS.slice(0, 5).map((e) => (
+          {events.map((e) => (
             <EventCard key={e.id} event={e} className="w-[min(420px,80vw)]" />
           ))}
         </motion.div>

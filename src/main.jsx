@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./index.css";
 import { warmUp } from "./lib/api";
+import { AuthProvider } from "./lib/auth";
 import { MotionPrefProvider } from "./lib/motion-pref";
 
 warmUp();
@@ -12,7 +13,9 @@ createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <MotionPrefProvider>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </MotionPrefProvider>
     </BrowserRouter>
   </StrictMode>,

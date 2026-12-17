@@ -17,6 +17,8 @@ const Startups = lazy(() => import("./pages/Startups"));
 const Program = lazy(() => import("./pages/Program"));
 const Join = lazy(() => import("./pages/Join"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Login = lazy(() => import("./pages/Login"));
+const Admin = lazy(() => import("./pages/Admin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 /* Scrolls to the top on a new page, or to #form / #register when the link asks for it. */
@@ -68,6 +70,8 @@ export default function App() {
               <Route path="/program" element={<Program />} />
               <Route path="/join" element={<Join />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/admin" element={<Admin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

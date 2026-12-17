@@ -6,7 +6,8 @@ const port = Number(process.env.PORT) || 4000;
 
 const app = createApp({
   origins: origins.length ? origins : DEFAULT_ORIGINS,
-  adminKey: process.env.ADMIN_KEY ?? "",
+  admin: { email: process.env.ADMIN_EMAIL ?? "", password: process.env.ADMIN_PASSWORD ?? "" },
+  authSecret: process.env.AUTH_SECRET ?? "",
 });
 
 app.listen(port, () => process.stdout.write(`NextENT API listening on ${port}\n`));

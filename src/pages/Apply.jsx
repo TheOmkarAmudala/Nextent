@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Btn from "../components/Btn";
 import { FileDrop, FormNote, SelectField, SendStatus, Success, TextField, useForm, useSend } from "../components/Form";
@@ -8,7 +8,7 @@ import SplitText from "../components/SplitText";
 import { HOURS, PROGRAM_ROLE, ROLES, START_WHEN, YEARS, findRole } from "../data/content";
 import { useMotionPref } from "../lib/motion-pref";
 import { usePage } from "../lib/page";
-import { readFile, submitForm } from "../lib/api";
+import { readFile, submitForm, useLiveList } from "../lib/api";
 import { firstName } from "../lib/validate";
 
 const STEPS = ["About you", "Your work", "Review"];
@@ -46,7 +46,9 @@ const NEXT = [
 /* A three step application: details, work, then a review before sending. */
 export default function Apply() {
   const [params] = useSearchParams();
-  const role = findRole(params.get("role"));
+  /* Roles added from the dashboard arrive from the server a moment after the page opens. */
+  const roles = useLiveList("/api/roles", "roles", ROLES);
+  const role = roles.find((r) => r.id === params.get("role")) ?? findRole(params.get("role"));
   const program = params.get("track") === "program";
   usePage("Apply", "surface");
   const { still } = useMotionPref();
@@ -57,6 +59,12 @@ export default function Apply() {
   const { sending, slow, failed, run } = useSend();
   const [done, setDone] = useState(null);
   const box = useRef(null);
+  const roleTitle = role?.title ?? "";
+  useEffect(() => {
+    if (roleTitle && !program && !form.values.role) form.set("role", roleTitle);
+    // Only fill the role in once it is known; never overwrite a choice.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roleTitle]);
 
   const back = role
     ? { to: `/role/${role.id}`, label: "Back to the role" }
@@ -178,7 +186,7 @@ export default function Apply() {
                   )}
                   {step === 1 && (
                     <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
-                      <SelectField {...b("role")} label="Role" options={program ? [PROGRAM_ROLE] : ROLES.map((r) => r.title)} wide />
+                      <SelectField {...b("role")} label="Role" options={program ? [PROGRAM_ROLE] : roles.map((r) => r.title)} wide />
                       <TextField {...b("link")} label="Portfolio, GitHub or LinkedIn link" type="url" placeholder="https://" required={false} wide />
                       <FileDrop
                         file={file}

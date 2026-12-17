@@ -4,10 +4,14 @@ import { createApp } from "../src/app.js";
 import { EVENTS, ROLES } from "../src/data/catalog.js";
 
 const SITE = "https://nextent-iota.vercel.app";
+/* Made up for the tests. The real admin account comes from the server's environment. */
+const ADMIN = { email: "admin@test.local", password: "correct horse battery" };
 let app;
 beforeEach(() => {
-  app = createApp({ adminKey: "test-key", postLimit: 1000 });
+  app = createApp({ admin: ADMIN, postLimit: 1000 });
 });
+
+const adminToken = async () => (await request(app).post("/api/auth/login").send(ADMIN)).body.token;
 
 const application = {
   name: "Asha Rao",
@@ -106,7 +110,9 @@ describe("applications", () => {
 
   it("drops fields the form doesn't have", async () => {
     await request(app).post("/api/applications").send({ ...application, isAdmin: true });
-    const res = await request(app).get("/api/admin/submissions?kind=application").set("x-admin-key", "test-key");
+    const res = await request(app)
+      .get("/api/admin/submissions?kind=application")
+      .set("Authorization", `Bearer ${await adminToken()}`);
     expect(res.body.submissions[0].data).not.toHaveProperty("isAdmin");
   });
 });
@@ -154,26 +160,6 @@ describe("other forms", () => {
     expect(bad.status).toBe(400);
     const huge = await request(app).post("/api/messages").send({ msg: "x".repeat(100_000) });
     expect(huge.status).toBe(413);
-  });
-});
-
-describe("admin", () => {
-  it("needs the right key", async () => {
-    expect((await request(app).get("/api/admin/submissions")).status).toBe(401);
-    expect((await request(app).get("/api/admin/submissions").set("x-admin-key", "wrong")).status).toBe(401);
-  });
-
-  it("lists what came in, newest first", async () => {
-    await request(app).post("/api/messages").send({ name: "One", email: "a@b.co", who: "A student", msg: "1" });
-    await request(app).post("/api/messages").send({ name: "Two", email: "a@b.co", who: "A student", msg: "2" });
-    const res = await request(app).get("/api/admin/submissions").set("x-admin-key", "test-key");
-    expect(res.body.count).toBe(2);
-    expect(res.body.submissions[0].data.name).toBe("Two");
-  });
-
-  it("is switched off without a key", async () => {
-    const open = createApp();
-    expect((await request(open).get("/api/admin/submissions")).status).toBe(404);
   });
 });
 

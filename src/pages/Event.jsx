@@ -4,8 +4,9 @@ import PageHero from "../components/PageHero";
 import Reveal from "../components/Reveal";
 import Section from "../components/Section";
 import SimpleForm from "../components/SimpleForm";
+import PageLoading from "../components/PageLoading";
 import { YEARS, findEvent } from "../data/content";
-import { IMG } from "../data/images";
+import { pictureSrc, useLiveItem } from "../lib/api";
 import { usePage } from "../lib/page";
 import { firstName } from "../lib/validate";
 import NotFound from "./NotFound";
@@ -18,8 +19,9 @@ const AGENDA = [
 
 export default function Event() {
   const { id } = useParams();
-  const event = findEvent(id);
-  usePage(event ? event.title : "Page not found", event ? "soft" : "dark");
+  const { item: event, status } = useLiveItem(`/api/events/${encodeURIComponent(id)}`, "event", findEvent(id));
+  usePage(event ? event.title : status === "loading" ? "Event" : "Page not found", status === "missing" ? "dark" : "soft");
+  if (status === "loading") return <PageLoading theme="soft" />;
   if (!event) return <NotFound />;
 
   return (
@@ -27,10 +29,10 @@ export default function Event() {
       <div className="wrap">
         <PageHero back={{ to: "/events", label: "All events" }} eyebrow={event.type} title={event.title} />
         <Reveal className="group relative mt-10 h-[clamp(260px,52vh,560px)] overflow-hidden rounded-3xl">
-          <img src={IMG[event.image]} alt={event.caption} className="absolute inset-0 size-full object-cover transition-transform duration-[1.4s] ease-soft group-hover:scale-[1.03]" />
+          <img src={pictureSrc(event)} alt={event.caption} className="absolute inset-0 size-full object-cover transition-transform duration-[1.4s] ease-soft group-hover:scale-[1.03]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent to-55%" />
           <div className="absolute inset-x-7 bottom-6 z-[1] flex flex-wrap gap-2.5 text-white">
-            {["Date TBC", "Venue TBC · Hyderabad", "Free for students"].map((t) => (
+            {[event.date || "Date TBC", event.venue || "Venue TBC · Hyderabad", "Free for students"].map((t) => (
               <span key={t} className="rounded-full bg-ink/60 px-3.5 py-2 text-sm font-medium">
                 {t}
               </span>
@@ -41,7 +43,7 @@ export default function Event() {
           <div>
             <Reveal className="pb-9">
               <h2 className="mb-4 text-[clamp(24px,2.4vw,32px)]">About</h2>
-              <p className="mu">{event.about} Bring your college ID. Seats are limited, so registering early helps us plan.</p>
+              <p className="mu whitespace-pre-line">{event.about} Bring your college ID. Seats are limited, so registering early helps us plan.</p>
             </Reveal>
             <Reveal className="border-t border-(--ln) py-9">
               <h2 className="mb-4 text-[clamp(24px,2.4vw,32px)]">Agenda</h2>

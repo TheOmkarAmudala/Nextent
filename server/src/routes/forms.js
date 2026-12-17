@@ -1,6 +1,7 @@
 import express, { Router } from "express";
+import { PROGRAM_ROLE } from "../data/catalog.js";
 import { checkCv, FORMS } from "../lib/forms.js";
-import { validate } from "../lib/validate.js";
+import { oneOf, validate } from "../lib/validate.js";
 
 const invalid = (res, fields) => res.status(400).json({ error: "invalid", fields });
 
@@ -25,7 +26,10 @@ export function formRoutes(store) {
   const large = express.json({ limit: "8mb" });
 
   router.post("/applications", large, async (req, res) => {
-    const { values, errors } = validate(FORMS.application, req.body);
+    /* The role has to be one that is listed right now, since the dashboard can add and remove them. */
+    const titles = (await store.listRoles()).map((r) => r.title);
+    const schema = { ...FORMS.application, role: oneOf([...titles, PROGRAM_ROLE]) };
+    const { values, errors } = validate(schema, req.body);
     const cv = checkCv(req.body?.cv);
     if (!cv.ok) errors.cv = cv.error;
     if (Object.keys(errors).length) return invalid(res, errors);

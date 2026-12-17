@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "../App";
+import { AuthProvider } from "../lib/auth";
 import { MotionPrefProvider } from "../lib/motion-pref";
 
 /* Renders the whole site at a path, the way a visitor would land on it. */
@@ -10,7 +11,9 @@ export function renderAt(path = "/") {
   const utils = render(
     <MemoryRouter initialEntries={[path]}>
       <MotionPrefProvider>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </MotionPrefProvider>
     </MemoryRouter>,
   );

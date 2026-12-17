@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { NAV } from "../data/content";
+import { useAuth } from "../lib/auth";
 import { themeStyle } from "../lib/theme";
 import Btn from "./Btn";
 import Logo from "./Logo";
@@ -22,6 +23,8 @@ function themeUnderHeader() {
 
 export default function Header() {
   const { pathname } = useLocation();
+  const { user, isAdmin } = useAuth();
+  const account = isAdmin ? { to: "/admin", label: "Dashboard" } : { to: "/login", label: user ? "Account" : "Log in" };
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const [theme, setTheme] = useState("dark");
@@ -106,9 +109,20 @@ export default function Header() {
               </Link>
             ))}
           </nav>
-          <Btn to="/join" magnetic className="hidden min-[901px]:inline-flex">
-            Join NextENT
-          </Btn>
+          <div className="hidden items-center gap-5 min-[901px]:flex">
+            {isAdmin ? (
+              <Btn to="/admin" variant="secondary">
+                Dashboard
+              </Btn>
+            ) : (
+              <Link to="/login" className="navlink text-[15px] font-medium" aria-current={pathname === "/login" ? "page" : undefined}>
+                {user ? "Account" : "Log in"}
+              </Link>
+            )}
+            <Btn to="/join" magnetic>
+              Join NextENT
+            </Btn>
+          </div>
           <button
             ref={menuBtn}
             type="button"
@@ -147,7 +161,7 @@ export default function Header() {
               ×
             </button>
             <nav aria-label="Mobile" className="grid">
-              {[...NAV, { to: "/join", label: "Join NextENT" }].map((n) => (
+              {[...NAV, { to: "/join", label: "Join NextENT" }, account].map((n) => (
                 <Link key={n.to} to={n.to} className="text-[44px] leading-[1.25] font-bold tracking-[-0.04em]" onClick={() => setOpen(false)}>
                   {n.label}
                 </Link>

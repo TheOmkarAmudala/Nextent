@@ -4,7 +4,6 @@ import {
   HOURS,
   JOIN_WANTS,
   PROGRAM_ROLE,
-  ROLES,
   START_WHEN,
   STARTUP_WANTS,
   TEAM_SIZES,
@@ -23,7 +22,8 @@ export const FORMS = {
     college: text(160),
     year: oneOf(YEARS),
     city: text(),
-    role: oneOf([...ROLES.map((r) => r.title), PROGRAM_ROLE]),
+    /* Checked against the roles listed at the time; see routes/forms.js. */
+    role: oneOf([PROGRAM_ROLE]),
     link: url({ required: false }),
     why: text(LONG),
     hours: oneOf(HOURS),
